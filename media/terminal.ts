@@ -310,6 +310,11 @@ export class Terminals {
     this.entries.delete(id);
   }
 
+  /** Pastes the clipboard's text that the terminal asked for with Cmd+V */
+  paste(id: string, text: string): void {
+    this.entries.get(id)?.terminal.paste(text);
+  }
+
   /** Moves keyboard focus to the active terminal unless it already has it */
   focusActive(): void {
     const active = this.activeId ? this.entries.get(this.activeId) : undefined;
@@ -379,9 +384,9 @@ export class Terminals {
    * - Keys with a sequence in `keySequence` send it, e.g. Cmd+Left `Ctrl+A`
    *   like VS Code's terminal, and Shift+Enter the CSI-u sequence
    *   `ESC [13;2u`, so agents such as pi can tell it apart from Enter.
-   * - Cmd+C / Cmd+V use the clipboard directly. The VS Code webview host
-   *   cancels the native copy/paste events on desktop, so without this they
-   *   silently do nothing in the terminal.
+   * - Cmd+C / Cmd+V go through the extension's clipboard. The VS Code webview
+   *   host cancels the native copy/paste events on desktop, and the webview's
+   *   own clipboard API fails without focus or permission.
    *
    * Handled events stop propagating so VS Code does not run a second action
    * for the same keystroke.
@@ -416,14 +421,10 @@ export class Terminals {
       this.post({ type: 'input', id, data: sequence });
     } else if (event.code === 'KeyC') {
       if (terminal.hasSelection()) {
-        void navigator.clipboard.writeText(terminal.getSelection());
+        this.post({ type: 'copy', text: terminal.getSelection() });
       }
     } else {
-      void navigator.clipboard.readText().then((text) => {
-        if (text) {
-          terminal.paste(text);
-        }
-      });
+      this.post({ type: 'paste', id });
     }
     return false;
   }

@@ -101,6 +101,8 @@ export type WebviewMessage =
   | { type: 'openLink'; url: string }
   /** Text for the system clipboard, which a sandboxed webview cannot write reliably */
   | { type: 'copy'; text: string }
+  /** Asks for the system clipboard's text, to paste it into the tab's terminal */
+  | { type: 'paste'; id: string }
   | { type: 'focus'; focused: boolean };
 
 /** Terminal output and the size at which the program drew it. */
@@ -119,6 +121,8 @@ export type ExtensionMessage =
   /** Focuses the tab's terminal, which the last `tabsUpdate` shows in its pane */
   | { type: 'switchTab'; id: string }
   | { type: 'removeTab'; id: string }
+  /** The clipboard's text that the tab's terminal asked for */
+  | { type: 'paste'; id: string; text: string }
   /** The terminal font from `terminal.integrated.*`, or the editor's */
   | { type: 'appearance'; fontSize: number; fontFamily?: string; lineHeight: number };
 

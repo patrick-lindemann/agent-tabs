@@ -26,6 +26,7 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
       return isId(value.id) && isDimension(value.cols) && isDimension(value.rows);
     case 'closeTab':
     case 'switchTab':
+    case 'paste':
       return isId(value.id);
     case 'renameTab':
       return isId(value.id) && isString(value.name);

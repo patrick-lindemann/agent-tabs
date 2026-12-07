@@ -22,6 +22,7 @@ describe('webview message validation', () => {
       { type: 'openFile', id: 'tab', path: 'a.ts', line: 3, column: 2 },
       { type: 'openLink', url: 'https://example.com/a?b=1' },
       { type: 'copy', text: 'selected text' },
+      { type: 'paste', id: 'tab' },
       { type: 'focus', focused: true }
     ];
     expect(valid.every(isWebviewMessage)).toBe(true);
@@ -52,6 +53,7 @@ describe('webview message validation', () => {
       expect(isWebviewMessage({ type: 'openLink', url }), String(url)).toBe(false);
     }
     expect(isWebviewMessage({ type: 'copy', text: 42 })).toBe(false);
+    expect(isWebviewMessage({ type: 'paste', id: '' })).toBe(false);
     expect(isWebviewMessage({ type: 'copy', text: 'x'.repeat(1_000_001) })).toBe(false);
   });
 });

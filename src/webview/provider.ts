@@ -149,6 +149,7 @@ export class ViewProvider implements vscode.WebviewViewProvider, MessageHandlerC
       case 'openFile':
       case 'openLink':
       case 'copy':
+      case 'paste':
       case 'closeTab':
         dispatchMessage(message, this);
         break;
@@ -263,6 +264,14 @@ export class ViewProvider implements vscode.WebviewViewProvider, MessageHandlerC
 
   handleCopy(text: string): void {
     void vscode.env.clipboard.writeText(text);
+  }
+
+  handlePaste(id: string): void {
+    void vscode.env.clipboard.readText().then((text) => {
+      if (text) {
+        this.post({ type: 'paste', id, text });
+      }
+    });
   }
 
   // --- Commands ---
