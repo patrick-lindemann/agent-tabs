@@ -160,6 +160,8 @@ export class Terminals {
     const terminal = new Terminal({
       ...this.options(),
       letterSpacing: 0,
+      // Agents that capture the mouse leave no other way to select text on macOS
+      macOptionClickForcesSelection: true,
       theme: this.theme.getTheme(),
       linkHandler: { activate: openHyperlink, allowNonHttpProtocols: true }
     });

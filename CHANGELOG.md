@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Copying in agents that write the clipboard with OSC 52, such as Claude Code, Codex, OpenCode and tmux, reaches the system clipboard. It did nothing before.
 - `Cmd+C` and `Cmd+V` in a tab use VS Code's clipboard. Before, they sometimes did nothing, for example when the view had just taken focus.
+- On macOS, `Option`+drag selects text in agents that capture the mouse, as in VS Code's terminal. Before, these agents left no way to select text with the terminal.
 
 ## [3.5.0] - 2026-11-25
 
