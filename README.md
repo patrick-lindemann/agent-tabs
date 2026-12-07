@@ -101,6 +101,8 @@ Split shortcuts open a new tab in the new pane. When the view is split, tab shor
 
 `Cmd+←/→` goes to the start or end of a line. `Cmd+Backspace` deletes to the start of the line, and `Option+Backspace` deletes the previous word. `Shift+Enter` inserts a new line in agents that support it.
 
+On macOS, `Cmd+C` copies the selection and `Cmd+V` pastes. When an agent captures the mouse, `Option`+drag selects text on macOS and `Shift`+drag on Windows and Linux.
+
 ## Settings
 
 ### Profiles and tabs

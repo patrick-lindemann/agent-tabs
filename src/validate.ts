@@ -26,6 +26,7 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
       return isId(value.id) && isDimension(value.cols) && isDimension(value.rows);
     case 'closeTab':
     case 'switchTab':
+    case 'paste':
       return isId(value.id);
     case 'renameTab':
       return isId(value.id) && isString(value.name);
@@ -65,6 +66,8 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
       );
     case 'openLink':
       return isString(value.url, 32_000) && /^https?:\/\//i.test(value.url);
+    case 'copy':
+      return isString(value.text);
     case 'focus':
       return typeof value.focused === 'boolean';
     case 'newTab':

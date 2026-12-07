@@ -2,6 +2,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { Terminal } from '@xterm/xterm';
 import type { TerminalHistoryChunk } from '../src/protocol';
+import { parseOsc52 } from './clipboard';
 import { isCmdK, isModifierKey, isTabShortcut, keySequence } from './keys';
 import { FileLinkProvider, parseFileTarget } from './links';
 import { isAtBottom, trackScroll, viewportOf } from './scroll';
@@ -159,6 +160,8 @@ export class Terminals {
     const terminal = new Terminal({
       ...this.options(),
       letterSpacing: 0,
+      // Agents that capture the mouse leave no other way to select text on macOS
+      macOptionClickForcesSelection: true,
       theme: this.theme.getTheme(),
       linkHandler: { activate: openHyperlink, allowNonHttpProtocols: true }
     });
@@ -182,6 +185,16 @@ export class Terminals {
       if (params[0] !== 996) return false;
       if (!entry.restore?.replaying) {
         this.post({ type: 'input', id, data: this.colorSchemeReport() });
+      }
+      return true;
+    });
+    // Agents and tmux copy with OSC 52, which xterm.js ignores. Replayed
+    // history does not copy again, and clipboard reads stay unanswered so
+    // that programs cannot read the user's clipboard.
+    terminal.parser.registerOscHandler(52, (data) => {
+      const text = parseOsc52(data);
+      if (text !== undefined && !entry.restore?.replaying) {
+        this.post({ type: 'copy', text });
       }
       return true;
     });
@@ -299,6 +312,11 @@ export class Terminals {
     this.entries.delete(id);
   }
 
+  /** Pastes the clipboard's text that the terminal asked for with Cmd+V */
+  paste(id: string, text: string): void {
+    this.entries.get(id)?.terminal.paste(text);
+  }
+
   /** Moves keyboard focus to the active terminal unless it already has it */
   focusActive(): void {
     const active = this.activeId ? this.entries.get(this.activeId) : undefined;
@@ -368,9 +386,9 @@ export class Terminals {
    * - Keys with a sequence in `keySequence` send it, e.g. Cmd+Left `Ctrl+A`
    *   like VS Code's terminal, and Shift+Enter the CSI-u sequence
    *   `ESC [13;2u`, so agents such as pi can tell it apart from Enter.
-   * - Cmd+C / Cmd+V use the clipboard directly. The VS Code webview host
-   *   cancels the native copy/paste events on desktop, so without this they
-   *   silently do nothing in the terminal.
+   * - Cmd+C / Cmd+V go through the extension's clipboard. The VS Code webview
+   *   host cancels the native copy/paste events on desktop, and the webview's
+   *   own clipboard API fails without focus or permission.
    *
    * Handled events stop propagating so VS Code does not run a second action
    * for the same keystroke.
@@ -405,14 +423,10 @@ export class Terminals {
       this.post({ type: 'input', id, data: sequence });
     } else if (event.code === 'KeyC') {
       if (terminal.hasSelection()) {
-        void navigator.clipboard.writeText(terminal.getSelection());
+        this.post({ type: 'copy', text: terminal.getSelection() });
       }
     } else {
-      void navigator.clipboard.readText().then((text) => {
-        if (text) {
-          terminal.paste(text);
-        }
-      });
+      this.post({ type: 'paste', id });
     }
     return false;
   }

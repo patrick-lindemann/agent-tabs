@@ -39,6 +39,9 @@ function start(): void {
       case 'removeTab':
         terminals.remove(message.id);
         break;
+      case 'paste':
+        terminals.paste(message.id, message.text);
+        break;
       case 'appearance':
         terminals.setFont(message);
         break;
