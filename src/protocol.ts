@@ -99,6 +99,8 @@ export type WebviewMessage =
   | { type: 'resizeSplit'; split: string; sizes: number[] }
   | { type: 'openFile'; id: string; path: string; line?: number; column?: number }
   | { type: 'openLink'; url: string }
+  /** Text for the system clipboard, which a sandboxed webview cannot write reliably */
+  | { type: 'copy'; text: string }
   | { type: 'focus'; focused: boolean };
 
 /** Terminal output and the size at which the program drew it. */

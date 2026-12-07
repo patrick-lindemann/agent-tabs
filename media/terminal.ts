@@ -2,6 +2,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { Terminal } from '@xterm/xterm';
 import type { TerminalHistoryChunk } from '../src/protocol';
+import { parseOsc52 } from './clipboard';
 import { isCmdK, isModifierKey, isTabShortcut, keySequence } from './keys';
 import { FileLinkProvider, parseFileTarget } from './links';
 import { isAtBottom, trackScroll, viewportOf } from './scroll';
@@ -182,6 +183,16 @@ export class Terminals {
       if (params[0] !== 996) return false;
       if (!entry.restore?.replaying) {
         this.post({ type: 'input', id, data: this.colorSchemeReport() });
+      }
+      return true;
+    });
+    // Agents and tmux copy with OSC 52, which xterm.js ignores. Replayed
+    // history does not copy again, and clipboard reads stay unanswered so
+    // that programs cannot read the user's clipboard.
+    terminal.parser.registerOscHandler(52, (data) => {
+      const text = parseOsc52(data);
+      if (text !== undefined && !entry.restore?.replaying) {
+        this.post({ type: 'copy', text });
       }
       return true;
     });

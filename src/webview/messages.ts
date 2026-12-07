@@ -21,6 +21,7 @@ export interface MessageHandlerContext {
   handleResizeSplit(split: string, sizes: number[]): void;
   handleOpenFile(id: string, path: string, line?: number, column?: number): void;
   handleOpenLink(url: string): void;
+  handleCopy(text: string): void;
   handleFocus(focused: boolean): void;
 }
 
@@ -76,6 +77,9 @@ const messageHandlers: MessageHandlerMap = {
   },
   openLink: (message, ctx) => {
     ctx.handleOpenLink(message.url);
+  },
+  copy: (message, ctx) => {
+    ctx.handleCopy(message.text);
   },
   focus: (message, ctx) => {
     ctx.handleFocus(message.focused);

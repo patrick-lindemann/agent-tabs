@@ -21,6 +21,7 @@ describe('webview message validation', () => {
       { type: 'newTabWithProfile', pane: 'pane' },
       { type: 'openFile', id: 'tab', path: 'a.ts', line: 3, column: 2 },
       { type: 'openLink', url: 'https://example.com/a?b=1' },
+      { type: 'copy', text: 'selected text' },
       { type: 'focus', focused: true }
     ];
     expect(valid.every(isWebviewMessage)).toBe(true);
@@ -50,5 +51,7 @@ describe('webview message validation', () => {
     for (const url of ['file:///etc/passwd', 'javascript:alert(1)', 'vscode://x', 42]) {
       expect(isWebviewMessage({ type: 'openLink', url }), String(url)).toBe(false);
     }
+    expect(isWebviewMessage({ type: 'copy', text: 42 })).toBe(false);
+    expect(isWebviewMessage({ type: 'copy', text: 'x'.repeat(1_000_001) })).toBe(false);
   });
 });

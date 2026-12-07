@@ -148,6 +148,7 @@ export class ViewProvider implements vscode.WebviewViewProvider, MessageHandlerC
       case 'input':
       case 'openFile':
       case 'openLink':
+      case 'copy':
       case 'closeTab':
         dispatchMessage(message, this);
         break;
@@ -258,6 +259,10 @@ export class ViewProvider implements vscode.WebviewViewProvider, MessageHandlerC
   /** A web link clicked in a terminal; webviews cannot open windows themselves */
   handleOpenLink(url: string): void {
     void vscode.env.openExternal(vscode.Uri.parse(url));
+  }
+
+  handleCopy(text: string): void {
+    void vscode.env.clipboard.writeText(text);
   }
 
   // --- Commands ---
