@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-07
+
 ### Fixed
 
 - Copying in agents that write the clipboard with OSC 52, such as Claude Code, Codex, OpenCode and tmux, reaches the system clipboard. It did nothing before.
